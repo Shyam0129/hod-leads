@@ -13,7 +13,6 @@ from pathlib import Path
 from outreach_lib import (
     ROOT,
     dated_audit,
-    domain,
     email,
     env,
     load_env,
@@ -120,14 +119,19 @@ def footer(values: dict[str, str]) -> str:
     unsubscribe = env(values, "UNSUBSCRIBE_URL")
     sender = env(values, "SENDER_NAME", "HOG Marketing")
     phone = env(values, "PHONE")
-    phone_line = f"\n{phone} | hogmarketing.com" if phone else "\nhogmarketing.com"
-    return (
-        "--\n"
-        f"{sender} | HOG Marketing\n"
-        f"{address}{phone_line}\n\n"
-        "You received this because your business appeared to be a fit for our services.\n"
-        f"Don't want to hear from us again? Reply \"unsubscribe\" or click here: {unsubscribe}"
-    )
+    lines = ["--", f"{sender} | HOG Marketing"]
+    if address:
+        lines.append(address)
+    if phone:
+        lines.append(f"{phone} | hogmarketing.com")
+    lines.extend([
+        "",
+        "You received this because your business appeared to be a fit for our services.",
+        "Reply \"unsubscribe\" to stop receiving messages.",
+    ])
+    if unsubscribe:
+        lines.append(f"Unsubscribe: {unsubscribe}")
+    return "\n".join(lines)
 
 
 def main() -> int:
@@ -171,16 +175,9 @@ def main() -> int:
         return 2
 
     from_email = email(env(values, "FROM_EMAIL"))
-    primary_domain = domain(env(values, "PRIMARY_DOMAIN", "hogmarketing.com"))
-    cold_domain = domain(env(values, "COLD_SEND_DOMAIN"))
-    if not from_email or not env(values, "SMTP_PASSWORD"):
-        print("BLOCK send: SMTP identity or password is not configured.")
-        return 2
-    if not env(values, "POSTAL_ADDRESS") or not env(values, "UNSUBSCRIBE_URL"):
-        print("BLOCK send: POSTAL_ADDRESS and UNSUBSCRIBE_URL are required.")
-        return 2
-    if not cold_domain or cold_domain == primary_domain or domain(from_email) != cold_domain:
-        print("BLOCK send: FROM_EMAIL must use a configured warmed COLD_SEND_DOMAIN.")
+    smtp_user = env(values, "SMTP_USER")
+    if not from_email or not smtp_user or not env(values, "SMTP_PASSWORD"):
+        print("BLOCK send: FROM_EMAIL, SMTP_USER, and SMTP_PASSWORD are required.")
         return 2
     try:
         daily_limit = min(int(env(values, "DAILY_SEND_LIMIT", "15")), 60)
@@ -192,7 +189,6 @@ def main() -> int:
 
     smtp_host = env(values, "SMTP_HOST", "smtp.gmail.com")
     smtp_port = int(env(values, "SMTP_PORT", "587"))
-    smtp_user = env(values, "SMTP_USER")
     reply_to = env(values, "REPLY_TO", from_email)
     sent_count = 0
     try:

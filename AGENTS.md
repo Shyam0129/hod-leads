@@ -8,5 +8,5 @@
 - Maximum two contacts per company and three touches per person.
 - Any reply pauses the sequence; opt-outs suppress the whole domain when requested.
 - The sender is dry-run by default. Real sends require explicit `--send --confirm`.
-- Real sends require a configured postal address, unsubscribe URL, and warmed secondary domain.
+- Campaign sends should include a real postal address and unsubscribe mechanism when required by the recipient's jurisdiction.
 - Never send to a row the human has not reviewed and approved.

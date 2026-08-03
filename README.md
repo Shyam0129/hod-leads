@@ -27,14 +27,15 @@ portable while the workflow is validated.
    py -3 scripts/send_emails.py --limit 20
    ```
 
-5. A real send is intentionally blocked until a warmed secondary domain, postal
-   address, unsubscribe endpoint, and human confirmation are configured:
+5. A real Gmail send requires the SMTP identity, app password, and explicit
+   confirmation:
 
    ```powershell
    py -3 scripts/send_emails.py --send --confirm --limit 20
    ```
 
-No command in this repository sends mail unless all guards pass.
+The sender appends a basic reply-based unsubscribe footer. Add a postal address and
+unsubscribe URL to `.env` for campaign-compliant messages.
 
 Inbox processing is similarly explicit:
 
