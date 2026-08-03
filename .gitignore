@@ -21,3 +21,13 @@ rad.json
 *.flf
 #Test results file
 TestResults.xml
+
+# Local secrets and runtime state
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+
+# Generated campaign data that may contain personal information
+data/inbox_events.csv
